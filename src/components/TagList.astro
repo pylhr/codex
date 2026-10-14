@@ -1,0 +1,22 @@
+---
+interface Props {
+  tags?: string[];
+  linkTo?: string;
+}
+
+const { tags = [], linkTo } = Astro.props;
+---
+
+{tags.length > 0 && (
+  <ul class="tag-list" aria-label="Tags">
+    {tags.map((tag) =>
+      linkTo ? (
+        <li>
+          <a class="tag" href={`${linkTo}${encodeURIComponent(tag)}`}>{tag}</a>
+        </li>
+      ) : (
+        <li class="tag">{tag}</li>
+      ),
+    )}
+  </ul>
+)}

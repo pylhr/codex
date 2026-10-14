@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" role="img" aria-label="Attention weight matrix heatmap">
+  <title>Attention weight matrix</title>
+  <desc>A 5 by 5 attention weight matrix. Each row is a query and sums to one; darker cells indicate stronger attention.</desc>
+  <rect width="420" height="300" fill="#fbfaf6" />
+  <text x="150" y="28" font-family="Georgia, serif" font-size="15" fill="#1e3a32">Attention weights (rows sum to 1)</text>
+
+  <g transform="translate(60,50)">
+    <!-- grid cells: 5x5, 48px each -->
+    <g fill="#1e3a32" opacity="0.9">
+      <rect x="0"   y="0"   width="48" height="48" fill="#2f5d50" opacity="0.85" />
+      <rect x="48"  y="0"   width="48" height="48" fill="#6f9179" opacity="0.55" />
+      <rect x="96"  y="0"   width="48" height="48" fill="#6f9179" opacity="0.25" />
+      <rect x="144" y="0"   width="48" height="48" fill="#6f9179" opacity="0.15" />
+      <rect x="192" y="0"   width="48" height="48" fill="#6f9179" opacity="0.10" />
+
+      <rect x="0"   y="48"  width="48" height="48" fill="#6f9179" opacity="0.35" />
+      <rect x="48"  y="48"  width="48" height="48" fill="#2f5d50" opacity="0.85" />
+      <rect x="96"  y="48"  width="48" height="48" fill="#6f9179" opacity="0.40" />
+      <rect x="144" y="48"  width="48" height="48" fill="#6f9179" opacity="0.15" />
+      <rect x="192" y="48"  width="48" height="48" fill="#6f9179" opacity="0.10" />
+
+      <rect x="0"   y="96"  width="48" height="48" fill="#6f9179" opacity="0.20" />
+      <rect x="48"  y="96"  width="48" height="48" fill="#6f9179" opacity="0.30" />
+      <rect x="96"  y="96"  width="48" height="48" fill="#2f5d50" opacity="0.85" />
+      <rect x="144" y="96"  width="48" height="48" fill="#6f9179" opacity="0.45" />
+      <rect x="192" y="96"  width="48" height="48" fill="#6f9179" opacity="0.15" />
+
+      <rect x="0"   y="144" width="48" height="48" fill="#6f9179" opacity="0.15" />
+      <rect x="48"  y="144" width="48" height="48" fill="#6f9179" opacity="0.20" />
+      <rect x="96"  y="144" width="48" height="48" fill="#6f9179" opacity="0.40" />
+      <rect x="144" y="144" width="48" height="48" fill="#2f5d50" opacity="0.85" />
+      <rect x="192" y="144" width="48" height="48" fill="#6f9179" opacity="0.35" />
+
+      <rect x="0"   y="192" width="48" height="48" fill="#6f9179" opacity="0.12" />
+      <rect x="48"  y="192" width="48" height="48" fill="#6f9179" opacity="0.15" />
+      <rect x="96"  y="192" width="48" height="48" fill="#6f9179" opacity="0.30" />
+      <rect x="144" y="192" width="48" height="48" fill="#6f9179" opacity="0.45" />
+      <rect x="192" y="192" width="48" height="48" fill="#2f5d50" opacity="0.85" />
+    </g>
+    <g fill="none" stroke="#ddd7c8" stroke-width="1">
+      <rect x="0.5" y="0.5" width="239" height="239" />
+      <path d="M48 0 V240 M96 0 V240 M144 0 V240 M192 0 V240 M0 48 H240 M0 96 H240 M0 144 H240 M0 192 H240" />
+    </g>
+    <text x="120" y="266" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6b766e">key position</text>
+  </g>
+  <text x="30" y="170" transform="rotate(-90 30 170)" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6b766e">query position</text>
+</svg>

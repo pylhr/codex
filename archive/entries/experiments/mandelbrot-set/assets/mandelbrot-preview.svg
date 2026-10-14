@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200" role="img" aria-label="Stylised Mandelbrot silhouette">
+  <rect width="320" height="200" fill="#0f1a17"/>
+  <g fill="#2f5d50">
+    <circle cx="150" cy="100" r="70"/>
+    <circle cx="205" cy="100" r="42"/>
+    <circle cx="118" cy="100" r="46"/>
+  </g>
+  <circle cx="170" cy="100" r="26" fill="#fbfaf6"/>
+</svg>

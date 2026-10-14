@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Search from '../components/Search.astro';
+import EntryCard from '../components/EntryCard.astro';
+import { allEntries, entryCategory, uniqueSubjects, featuredEntries, slugify } from '../lib/site';
+
+const base = import.meta.env.BASE_URL;
+const entries = await allEntries();
+const subjects = uniqueSubjects(entries);
+const featured = featuredEntries(entries).slice(0, 3);
+const recent = entries.slice(0, 6);
+const types = [...new Set(entries.map((entry) => entry.data.type))];
+const categories = [...new Set(entries.map((entry) => entryCategory(entry)))];
+---
+
+<BaseLayout
+  title="Home"
+  description="Codex — a personal technical learning archive of programs, notebooks, experiments and notes."
+>
+  <section class="hero">
+    <div class="container">
+      <h1>Codex</h1>
+      <p class="lead">
+        A personal technical learning archive. Codex preserves programs, notebooks, experiments,
+        notes and visualisations — from a five-line exercise to a substantial experiment — and
+        presents them in one searchable library.
+      </p>
+      <div class="hero-actions">
+        <Search />
+      </div>
+      <div class="hero-actions">
+        <a class="button secondary" href={`${base}explore/`}>Explore the archive</a>
+        <a class="button secondary" href={`${base}timeline/`}>Timeline</a>
+        <a class="button secondary" href={`${base}about/`}>About</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <section aria-labelledby="overview-heading" style="padding-top: 2rem;">
+      <div class="section-head">
+        <h2 id="overview-heading">Archive overview</h2>
+      </div>
+      <ul class="overview">
+        <li>
+          <span class="stat">{entries.length}</span>
+          <span class="muted">entries</span>
+        </li>
+        <li>
+          <span class="stat">{subjects.length}</span>
+          <span class="muted">subjects</span>
+        </li>
+        <li>
+          <span class="stat">{types.length}</span>
+          <span class="muted">entry types</span>
+        </li>
+        <li>
+          <span class="stat">{categories.length}</span>
+          <span class="muted">categories</span>
+        </li>
+      </ul>
+      <p class="small muted">Figures are generated from the current archive metadata.</p>
+    </section>
+
+    <section aria-labelledby="subjects-heading" style="padding-top: 2rem;">
+      <div class="section-head">
+        <h2 id="subjects-heading">Subjects</h2>
+        <a class="small" href={`${base}explore/`}>All entries</a>
+      </div>
+      {subjects.length === 0 ? (
+        <p class="empty">No subjects yet.</p>
+      ) : (
+        <ul class="subject-list">
+          {subjects.map((item) => (
+            <li>
+              <a href={`${base}subjects/${slugify(item.subject)}/`}>
+                {item.subject}
+                <span class="count">{item.count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    {featured.length > 0 && (
+      <section aria-labelledby="featured-heading" style="padding-top: 2rem;">
+        <div class="section-head">
+          <h2 id="featured-heading">Featured experiments</h2>
+        </div>
+        <div class="entry-grid">
+          {featured.map((entry) => <EntryCard entry={entry} />)}
+        </div>
+      </section>
+    )}
+
+    <section aria-labelledby="recent-heading" style="padding-top: 2rem;">
+      <div class="section-head">
+        <h2 id="recent-heading">Recently added</h2>
+        <a class="small" href={`${base}timeline/`}>Timeline</a>
+      </div>
+      {recent.length === 0 ? (
+        <p class="empty">The archive is empty. Capture an entry to get started.</p>
+      ) : (
+        <div class="entry-grid">
+          {recent.map((entry) => <EntryCard entry={entry} />)}
+        </div>
+      )}
+    </section>
+  </div>
+</BaseLayout>

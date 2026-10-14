@@ -1,0 +1,32 @@
+---
+interface Props {
+  action?: string;
+  value?: string;
+  placeholder?: string;
+  label?: string;
+  autofocus?: boolean;
+}
+
+const base = import.meta.env.BASE_URL;
+const {
+  action = `${base}explore/`,
+  value = '',
+  placeholder = 'Search titles, subjects, tags and notes…',
+  label = 'Search the archive',
+  autofocus = false,
+} = Astro.props;
+---
+
+<form class="search-form" role="search" action={action} method="get" data-codex-search>
+  <label class="visually-hidden" for="codex-search">{label}</label>
+  <input
+    id="codex-search"
+    name="q"
+    type="search"
+    placeholder={placeholder}
+    value={value}
+    autocomplete="off"
+    autofocus={autofocus}
+  />
+  <button class="button" type="submit">Search</button>
+</form>

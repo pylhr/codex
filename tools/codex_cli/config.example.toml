@@ -1,0 +1,86 @@
+# Codex local configuration — EXAMPLE ONLY.
+#
+# Copy this file to a location OUTSIDE the repository, for example:
+#
+#   Windows:  C:\Users\<you>\.codex\config.toml
+#   macOS:    ~/.codex/config.toml
+#   Linux:    ~/.codex/config.toml
+#
+# You can also run `codex init --repo-root <path>` to generate this file for
+# you. Personal configuration contains machine-specific paths and must never be
+# committed to the public repository. Only this committed example lives here.
+
+# Absolute path to your cloned Codex repository.
+repo_root = "D:\\Projects\\codex"
+
+# Your unrestricted practice area (optional). Codex never scans this folder
+# automatically; it only reads paths you explicitly name in `codex capture`.
+practice_workspace = "D:\\Learning"
+
+# Optional inbox for work that is a candidate for capture (never auto-published).
+inbox = "D:\\Learning\\_codex_inbox"
+
+# Fallback subject when keyword rules find no better match.
+default_subject = "Experiments"
+
+# Branch Codex is allowed to publish to. Codex refuses to publish elsewhere.
+publish_branch = "main"
+
+# Name of the configured Git remote (not the URL).
+remote = "origin"
+
+# Optional public site URL (informational).
+site_url = "https://USERNAME.github.io/codex/"
+
+[limits]
+# Per-file and per-capture size limits, folder depth and file count limits.
+max_file_size_mb = 5.0
+max_total_size_mb = 50.0
+max_depth = 6
+max_files = 200
+
+# Directory names excluded from folder captures (case-insensitive).
+ignored_dirs = [
+  ".git",
+  ".hg",
+  ".svn",
+  ".venv",
+  "venv",
+  "env",
+  ".env",
+  "node_modules",
+  "__pycache__",
+  ".pytest_cache",
+  ".mypy_cache",
+  ".ruff_cache",
+  ".ipynb_checkpoints",
+  ".tox",
+  ".eggs",
+  ".cache",
+  "dist",
+  "build",
+  "target",
+  ".gradle",
+  ".idea",
+  ".vscode",
+  ".dart_tool",
+  ".next",
+  ".astro",
+]
+
+# Filename globs excluded from folder captures.
+ignored_globs = [
+  "*.pyc",
+  "*.pyo",
+  "*.pyd",
+  "*.so",
+  "*.dll",
+  "*.dylib",
+  "*.o",
+  "*.obj",
+  "*.class",
+  "*.log",
+  "*.tmp",
+  "*.bak",
+  "*.swp",
+]

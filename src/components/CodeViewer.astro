@@ -1,0 +1,41 @@
+---
+import { Code } from 'astro:components';
+
+interface Props {
+  code: string;
+  lang?: string;
+  language?: string;
+  filename?: string;
+  downloadUrl?: string;
+  blobUrl?: string;
+  maxLines?: number;
+}
+
+const {
+  code,
+  lang = 'text',
+  language = '',
+  filename = '',
+  downloadUrl = '',
+  blobUrl = '',
+  maxLines = 1200,
+} = Astro.props;
+
+const lines = code.split('\n');
+const truncated = lines.length > maxLines;
+const shown = truncated ? `${lines.slice(0, maxLines).join('\n')}\n...` : code;
+const totalLines = lines.length;
+---
+
+<div class="code-block">
+  <header>
+    <span>{filename}{language ? ` · ${language}` : ''} · {totalLines} lines</span>
+    <span>
+      {downloadUrl && <a class="download" href={downloadUrl} download>Download</a>}
+      {downloadUrl && blobUrl && ' · '}
+      {blobUrl && <a class="download" href={blobUrl}>View source</a>}
+    </span>
+  </header>
+  <Code code={shown} lang={lang} theme="github-light" />
+</div>
+{truncated && <p class="small muted">Showing the first {maxLines} of {totalLines} lines.</p>}

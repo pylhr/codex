@@ -1,0 +1,40 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EntryCard from '../../components/EntryCard.astro';
+import { allEntries, slugify, entryCategory, entryCategoryLabel } from '../../lib/site';
+
+export const getStaticPaths = (async () => {
+  const entries = await allEntries();
+  const groups = new Map<string, { subject: string; category: string; entries: typeof entries }>();
+  for (const entry of entries) {
+    const key = slugify(entry.data.subject);
+    const group = groups.get(key) ?? { subject: entry.data.subject, category: entryCategory(entry), entries: [] };
+    group.entries.push(entry);
+    groups.set(key, group);
+  }
+  return [...groups.entries()].map(([subject, group]) => ({ params: { subject }, props: { group } }));
+}) satisfies GetStaticPaths;
+
+const { group } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout
+  title={group.subject}
+  description={`Codex entries filed under ${group.subject}.`}
+>
+  <div class="container">
+    <div class="entry-header">
+      <p class="small muted">{entryCategoryLabel(group.category)}</p>
+      <h1>{group.subject}</h1>
+      <p class="muted">{group.entries.length} {group.entries.length === 1 ? 'entry' : 'entries'}</p>
+    </div>
+
+    <div class="entry-grid" style="margin-top: 1.5rem;">
+      {group.entries.map((entry) => <EntryCard entry={entry} />)}
+    </div>
+
+    <p style="margin-top: 2rem;"><a href={`${base}explore/`}>Back to Explore</a></p>
+  </div>
+</BaseLayout>

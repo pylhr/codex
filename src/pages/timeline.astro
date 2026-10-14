@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { allEntries, formatDate, typeLabel } from '../lib/site';
+
+const base = import.meta.env.BASE_URL;
+const entries = await allEntries();
+
+const byYear = new Map<string, typeof entries>();
+for (const entry of entries) {
+  const year = entry.data.date.slice(0, 4) || 'Undated';
+  const bucket = byYear.get(year) ?? [];
+  bucket.push(entry);
+  byYear.set(year, bucket);
+}
+const years = [...byYear.keys()].sort((a, b) => b.localeCompare(a));
+---
+
+<BaseLayout title="Timeline" description="Codex entries ordered by the date recorded in each entry's metadata.">
+  <div class="container narrow">
+    <div class="entry-header">
+      <h1>Timeline</h1>
+      <p class="muted">
+        Entries ordered by the date recorded in their metadata. Codex does not track daily activity or
+        contribution streaks.
+      </p>
+    </div>
+
+    {entries.length === 0 && <p class="empty">No entries yet.</p>}
+
+    {years.map((year) => (
+      <section aria-label={`Entries from ${year}`}>
+        <h2>{year}</h2>
+        <ul class="timeline">
+          {byYear.get(year)!.map((entry) => (
+            <li>
+              <div class="timeline-date">
+                <time datetime={entry.data.date}>{formatDate(entry.data.date)}</time>
+                {' · '}
+                {typeLabel(entry.data.type)}
+              </div>
+              <h3 style="margin: 0.2rem 0;">
+                <a href={`${base}entries/${entry.data.slug}/`}>{entry.data.title}</a>
+              </h3>
+              <p class="muted">{entry.data.summary}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

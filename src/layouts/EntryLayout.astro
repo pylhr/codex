@@ -1,0 +1,15 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import type { Entry } from '../lib/site';
+
+interface Props {
+  entry: Entry;
+}
+
+const { entry } = Astro.props;
+const description = entry.data.summary;
+---
+
+<BaseLayout title={entry.data.title} description={description}>
+  <slot />
+</BaseLayout>

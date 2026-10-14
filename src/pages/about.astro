@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { allEntries } from '../lib/site';
+
+const base = import.meta.env.BASE_URL;
+const entries = await allEntries();
+---
+
+<BaseLayout title="About" description="About Codex, a personal technical learning archive.">
+  <div class="container narrow">
+    <div class="entry-header">
+      <h1>About Codex</h1>
+    </div>
+
+    <div class="prose">
+      <p>
+        Codex is an evolving personal technical learning archive. It collects programs, notebooks,
+        notes, experiments and visualisations across programming, computer science, artificial
+        intelligence, mathematics, scientific computing and related areas, and presents them as a
+        single searchable library.
+      </p>
+      <p>
+        The archive is built around one simple idea: <em>work anywhere, capture what matters, publish
+        in batches, and let the website update itself.</em> Selected work is copied into this
+        repository with structured metadata, so the site is generated directly from what is stored
+        here rather than maintained by hand.
+      </p>
+
+      <h2>What you will find</h2>
+      <ul>
+        <li>Source code preserved exactly as authored, with syntax highlighting and links to the original files.</li>
+        <li>Short explanations, learning notes and visualisations where they add context.</li>
+        <li>Jupyter notebooks kept as-is, shown with a static preview that never executes their cells.</li>
+        <li>Metadata such as subject, type, status and tags that makes everything searchable.</li>
+      </ul>
+
+      <h2>How it is built</h2>
+      <p>
+        The website is a static Astro site hosted on GitHub Pages. A small local Python command-line
+        tool handles capturing new work, generating the search index and publishing approved changes.
+        There is no database, no cloud backend and no AI service involved in day-to-day use.
+      </p>
+
+      <h2>Scope</h2>
+      <p>
+        Codex is a learning log, not a portfolio of finished products. Entries range from small
+        exercises to exploratory prototypes, and many are marked <em>exploratory</em> or
+        <em>in-progress</em> on purpose. The archive currently contains {entries.length} public
+        {entries.length === 1 ? 'entry' : 'entries'}.
+      </p>
+      <p>
+        <a href={`${base}explore/`}>Explore the archive</a> or return to the
+        <a href={base}>home page</a>.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

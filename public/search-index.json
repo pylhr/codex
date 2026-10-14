@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "generatedBy": "codex",
+  "count": 10,
+  "subjects": [
+    "Algorithms",
+    "Data Science",
+    "Deep Learning",
+    "Experiments",
+    "Machine Learning",
+    "Mathematics",
+    "Python",
+    "Scientific Computing"
+  ],
+  "categories": [
+    "artificial-intelligence",
+    "computer-science",
+    "experiments",
+    "mathematics",
+    "programming",
+    "scientific-computing"
+  ],
+  "types": [
+    "exercise",
+    "experiment",
+    "implementation",
+    "research-prototype",
+    "study-note",
+    "tutorial"
+  ],
+  "tags": [
+    "attention",
+    "backpropagation",
+    "decorators",
+    "fractals",
+    "functools",
+    "linear-algebra",
+    "neural-network",
+    "notebooks",
+    "numpy",
+    "optimization",
+    "pandas",
+    "probability",
+    "python",
+    "recursion",
+    "reproducibility",
+    "simulation",
+    "sorting",
+    "tooling",
+    "transformers",
+    "visualization"
+  ],
+  "languages": [
+    "Jupyter Notebook",
+    "Python"
+  ],
+  "entries": [
+    {
+      "slug": "tiny-neural-network",
+      "title": "A Tiny Neural Network",
+      "summary": "A minimal fully connected network trained with hand-written forward and backward passes to understand backpropagation.",
+      "subject": "Deep Learning",
+      "category": "artificial-intelligence",
+      "categoryLabel": "Artificial Intelligence",
+      "type": "implementation",
+      "status": "in-progress",
+      "tags": [
+        "python",
+        "neural-network",
+        "backpropagation"
+      ],
+      "language": "Python",
+      "date": "2026-10-05",
+      "featured": true,
+      "text": "A Tiny Neural Network A minimal fully connected network trained with hand-written forward and backward passes to understand backpropagation. Deep Learning python neural-network backpropagation Python ## Overview A minimal two-layer network implemented with plain Python lists. The goal is clarity rather than speed: every step of the forward and backward pass is written out explicitly. ## Notes - The activation derivative is written as a standalone function to keep the backward pass readable. - Numerical stability (softmax/log-sum-exp, gradient clipping) is intentionally left out so the mechanics stay visible."
+    },
+    {
+      "slug": "gradient-descent",
+      "title": "Gradient Descent from Scratch",
+      "summary": "A small implementation exploring iterative optimization of a quadratic loss with fixed and decaying learning rates.",
+      "subject": "Machine Learning",
+      "category": "artificial-intelligence",
+      "categoryLabel": "Artificial Intelligence",
+      "type": "experiment",
+      "status": "exploratory",
+      "tags": [
+        "python",
+        "optimization",
+        "numpy"
+      ],
+      "language": "Python",
+      "date": "2026-10-02",
+      "featured": true,
+      "text": "Gradient Descent from Scratch A small implementation exploring iterative optimization of a quadratic loss with fixed and decaying learning rates. Machine Learning python optimization numpy Python ## Overview An experiment exploring how the learning rate affects convergence of plain gradient descent on a quadratic objective. The script records the loss at each step so the trajectory can be plotted. ## Loss curve The accompanying figure shows a typical loss trajectory for a well-chosen learning rate. ![Loss curve](assets/loss-curve.svg) ## Notes - A learning rate that is too large makes the loss oscillate or diverge. - A learning rate that is too small converges but wastes iterations."
+    },
+    {
+      "slug": "python-quick-sort",
+      "title": "Quicksort in Python",
+      "summary": "A compact implementation of quicksort with a Lomuto partition scheme and basic timing checks.",
+      "subject": "Algorithms",
+      "category": "computer-science",
+      "categoryLabel": "Computer Science",
+      "type": "exercise",
+      "status": "completed",
+      "tags": [
+        "python",
+        "sorting",
+        "recursion"
+      ],
+      "language": "Python",
+      "date": "2026-09-28",
+      "featured": false,
+      "text": "Quicksort in Python A compact implementation of quicksort with a Lomuto partition scheme and basic timing checks. Algorithms python sorting recursion Python ## Overview A small, self-contained exercise to re-derive quicksort and to compare the partition step across a few input shapes. The implementation uses the Lomuto partition scheme and recurses on the smaller side first to keep the stack shallow. ## Notes - Average time complexity is `O(n log n)`; worst case is `O(n^2)` on already sorted input with a fixed pivot. - Choosing the median-of-three pivot noticeably reduces the chance of hitting the worst case on common inputs."
+    },
+    {
+      "slug": "attention-mechanism",
+      "title": "Scaled Dot-Product Attention from First Principles",
+      "summary": "A dependency-free prototype of scaled dot-product attention that makes the softmax weighting and value mixing explicit.",
+      "subject": "Deep Learning",
+      "category": "artificial-intelligence",
+      "categoryLabel": "Artificial Intelligence",
+      "type": "research-prototype",
+      "status": "exploratory",
+      "tags": [
+        "python",
+        "attention",
+        "transformers",
+        "linear-algebra"
+      ],
+      "language": "Python",
+      "date": "2026-09-27",
+      "featured": true,
+      "text": "Scaled Dot-Product Attention from First Principles A dependency-free prototype of scaled dot-product attention that makes the softmax weighting and value mixing explicit. Deep Learning python attention transformers linear-algebra Python ## Overview A minimal, readable implementation of scaled dot-product attention written in plain Python. It exists to make every step of the operation visible: scoring, scaling, masking, softmax normalisation and the final weighted sum of values. ## Attention weights Replicating the operation on a small hand-written example produces a weight matrix that can be inspected directly. Each row sums to one, and the strongest weights show which keys a given query attends to. ![Attention weight matrix](assets/attention-weights.svg) ## Notes - The `1 / sqrt(d_k)` scale keeps the dot products from growing with dimension and keeps the softmax out of its saturated region. - Masking sets disallowed positions to negative infinity *before* the softmax so they receive zero weight. - The implementation deliberately avoids NumPy so the arithmetic stays in view; a vectorised version is noted in the script header for comparison."
+    },
+    {
+      "slug": "numpy-matrix-operations",
+      "title": "Matrix Operations with NumPy",
+      "summary": "Working notes on reshaping, broadcasting and solving linear systems with NumPy arrays.",
+      "subject": "Scientific Computing",
+      "category": "scientific-computing",
+      "categoryLabel": "Scientific Computing",
+      "type": "study-note",
+      "status": "reference",
+      "tags": [
+        "python",
+        "numpy",
+        "linear-algebra"
+      ],
+      "language": "Python",
+      "date": "2026-09-19",
+      "featured": false,
+      "text": "Matrix Operations with NumPy Working notes on reshaping, broadcasting and solving linear systems with NumPy arrays. Scientific Computing python numpy linear-algebra Python ## Overview Reference notes collected while practising array manipulation in NumPy: reshaping, broadcasting rules, and solving a small linear system. ## Broadcasting rules Two shapes are compatible for broadcasting when, comparing dimensions from the right, each pair is equal or one of them is `1`. ## Notes - Prefer `@` or `np.matmul` for matrix products over elementwise `*`. - `np.linalg.solve` is preferable to computing an explicit inverse."
+    },
+    {
+      "slug": "iris-dataset-exploration",
+      "title": "Iris Dataset Exploration",
+      "summary": "A notebook exploring basic summary statistics and a scatter plot of the classic Iris dataset.",
+      "subject": "Data Science",
+      "category": "scientific-computing",
+      "categoryLabel": "Scientific Computing",
+      "type": "experiment",
+      "status": "exploratory",
+      "tags": [
+        "python",
+        "notebooks",
+        "pandas"
+      ],
+      "language": "Jupyter Notebook",
+      "date": "2026-09-11",
+      "featured": false,
+      "text": "Iris Dataset Exploration A notebook exploring basic summary statistics and a scatter plot of the classic Iris dataset. Data Science python notebooks pandas Jupyter Notebook ## Overview An exploratory notebook that loads the Iris dataset, prints summary statistics, and plots petal length against petal width coloured by species. ## Notes - Notebooks are preserved exactly as authored and are never executed during the site build."
+    },
+    {
+      "slug": "monte-carlo-pi",
+      "title": "Monte Carlo Estimation of Pi",
+      "summary": "Estimate pi by sampling points in the unit square and counting how many fall inside the quarter circle.",
+      "subject": "Mathematics",
+      "category": "mathematics",
+      "categoryLabel": "Mathematics",
+      "type": "experiment",
+      "status": "completed",
+      "tags": [
+        "python",
+        "probability",
+        "simulation"
+      ],
+      "language": "Python",
+      "date": "2026-09-03",
+      "featured": false,
+      "text": "Monte Carlo Estimation of Pi Estimate pi by sampling points in the unit square and counting how many fall inside the quarter circle. Mathematics python probability simulation Python ## Overview A short experiment connecting probability to a numerical estimate of pi. The estimate converges at roughly `O(1/sqrt(n))`, which the printed error shows clearly. ## Notes - Increasing the sample count reduces the standard error slowly, which is a useful reminder of why Monte Carlo methods can be expensive."
+    },
+    {
+      "slug": "mandelbrot-set",
+      "title": "Mandelbrot Set Render",
+      "summary": "A small script that renders the Mandelbrot set to an SVG for a fixed viewport.",
+      "subject": "Experiments",
+      "category": "experiments",
+      "categoryLabel": "Experiments",
+      "type": "experiment",
+      "status": "exploratory",
+      "tags": [
+        "python",
+        "fractals",
+        "visualization"
+      ],
+      "language": "Python",
+      "date": "2026-08-30",
+      "featured": false,
+      "text": "Mandelbrot Set Render A small script that renders the Mandelbrot set to an SVG for a fixed viewport. Experiments python fractals visualization Python ## Overview An experiment in turning a simple escape-time algorithm into an accessible vector image without pulling in a plotting library. ## Preview ![Mandelbrot preview](assets/mandelbrot-preview.svg) ## Notes - The escape radius is set to 2; increasing the iteration cap reveals more detail near the boundary."
+    },
+    {
+      "slug": "python-decorators",
+      "title": "Python Decorators Playground",
+      "summary": "Small examples of function decorators, including timing and retry decorators using functools.wraps.",
+      "subject": "Python",
+      "category": "programming",
+      "categoryLabel": "Programming",
+      "type": "study-note",
+      "status": "reference",
+      "tags": [
+        "python",
+        "decorators",
+        "functools"
+      ],
+      "language": "Python",
+      "date": "2026-08-24",
+      "featured": false,
+      "text": "Python Decorators Playground Small examples of function decorators, including timing and retry decorators using functools.wraps. Python python decorators functools Python ## Overview A reference notebook of decorator patterns collected while reading about higher-order functions and `functools`. ## Notes - Always use `functools.wraps` to preserve the wrapped function's metadata. - Decorators with arguments need one extra layer of nesting. - `functools.lru_cache` is just a decorator that keeps a dictionary of results."
+    },
+    {
+      "slug": "python-virtual-environments",
+      "title": "Reproducible Python Environments",
+      "summary": "A short, practical walkthrough of creating and using isolated Python environments with the standard library's venv module.",
+      "subject": "Python",
+      "category": "programming",
+      "categoryLabel": "Programming",
+      "type": "tutorial",
+      "status": "reference",
+      "tags": [
+        "python",
+        "tooling",
+        "reproducibility"
+      ],
+      "language": "Python",
+      "date": "2026-08-18",
+      "featured": false,
+      "text": "Reproducible Python Environments A short, practical walkthrough of creating and using isolated Python environments with the standard library's venv module. Python python tooling reproducibility Python ## Overview A quick reference for keeping Python projects isolated and reproducible using only the standard library. The goal is a habit that takes seconds to start and that never pollutes the system interpreter. ## Creating an environment 1. Create the environment once, next to the project. 2. Activate it before installing anything. 3. Record the dependencies you actually use. The companion script `setup_venv.py` performs these steps and prints the activation command for your platform, so a new checkout takes a few seconds to bring up. ## Notes - Prefer a small `requirements.txt` over installing packages ad hoc. - Commit the dependency list, never the environment directory itself. - Codex's folder capture excludes `.venv` and `venv` automatically, so captured projects never drag an environment along."
+    }
+  ]
+}

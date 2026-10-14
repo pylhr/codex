@@ -1,0 +1,89 @@
+name: Deploy to GitHub Pages
+
+# Validate, build and deploy the static site to GitHub Pages.
+#
+# Before the first run, enable Pages in the repository settings:
+#   Settings -> Pages -> Build and deployment -> Source: GitHub Actions
+#
+# The website URL is derived from the repository, so no placeholder URLs are
+# stored in the repository. For a project site the base path is "/<repo>";
+# for a user/organization site (owner.github.io) it is "/".
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Validate (secrets, metadata, tests)
+        run: |
+          python scripts/check_secrets.py
+          python scripts/check_archive.py
+          node scripts/check_archive.mjs
+          python -m pytest
+
+      - name: Configure GitHub Pages URL
+        run: |
+          set -euo pipefail
+          OWNER="${GITHUB_REPOSITORY%/*}"
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          echo "CODEX_SITE=https://${OWNER}.github.io" >> "$GITHUB_ENV"
+          if [ "$REPO_NAME" = "${OWNER}.github.io" ]; then
+            echo "CODEX_BASE=/" >> "$GITHUB_ENV"
+          else
+            echo "CODEX_BASE=/${REPO_NAME}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build website
+        run: npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

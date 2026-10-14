@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Search from '../components/Search.astro';
+import SearchFilters from '../components/SearchFilters.astro';
+import EntryCard from '../components/EntryCard.astro';
+import { allEntries, uniqueSubjects, languageList, tagList } from '../lib/site';
+
+const entries = await allEntries();
+const subjects = uniqueSubjects(entries).map((item) => item.subject);
+const types = [...new Set(entries.map((entry) => entry.data.type))].sort();
+const tags = tagList(entries);
+const languages = languageList(entries);
+
+const params = Astro.url.searchParams;
+const q = params.get('q') ?? '';
+const activeSubject = params.get('subject') ?? '';
+const activeType = params.get('type') ?? '';
+const activeTag = params.get('tag') ?? '';
+const activeLanguage = params.get('language') ?? '';
+---
+
+<BaseLayout title="Explore" description="Search and filter the Codex technical learning archive.">
+  <div class="container">
+    <div class="entry-header">
+      <h1>Explore</h1>
+      <p class="muted">Search and filter {entries.length} archived entries by subject, type, tag and language.</p>
+      <div style="margin-top: 1.25rem;">
+        <Search value={q} />
+      </div>
+    </div>
+
+    <SearchFilters
+      subjects={subjects}
+      types={types}
+      tags={tags}
+      languages={languages}
+      selectedSubject={activeSubject}
+      selectedType={activeType}
+      selectedTag={activeTag}
+      selectedLanguage={activeLanguage}
+    />
+
+    <p class="results-count" id="explore-count">{entries.length} entries</p>
+
+    <div class="entry-grid" id="explore-results">
+      {entries.map((entry) => <EntryCard entry={entry} dataSlug={entry.data.slug} />)}
+    </div>
+
+    {entries.length === 0 && <p class="empty">No entries yet.</p>}
+
+    <noscript>
+      <p class="notice">
+        Search and filtering need JavaScript. Without it, all entries are listed above and every entry page
+        remains fully readable.
+      </p>
+    </noscript>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../scripts/explore';
+</script>

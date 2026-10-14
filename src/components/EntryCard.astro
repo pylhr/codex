@@ -1,0 +1,25 @@
+---
+import type { Entry } from '../lib/site';
+import { formatDate, typeLabel } from '../lib/site';
+import TagList from './TagList.astro';
+
+interface Props {
+  entry: Entry;
+  dataSlug?: string;
+}
+
+const { entry, dataSlug } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const href = `${base}entries/${entry.data.slug}/`;
+---
+
+<article class="card" data-slug={dataSlug}>
+  <div class="card-meta">
+    <span class="badge">{typeLabel(entry.data.type)}</span>
+    <time datetime={entry.data.date}>{formatDate(entry.data.date)}</time>
+    <span>{entry.data.subject}</span>
+  </div>
+  <h3><a href={href}>{entry.data.title}</a></h3>
+  <p>{entry.data.summary}</p>
+  <TagList tags={entry.data.tags} linkTo={`${base}explore/?tag=`} />
+</article>
