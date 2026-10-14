@@ -425,7 +425,7 @@ validates, builds and deploys the static site to GitHub Pages.
    - builds the site with `npm run build`,
    - uploads and deploys the `dist/` output to Pages.
 
-### The site URL
+### The site URL:
 
 The workflow derives the URL from the repository, so no placeholder URLs live in
 the source:
