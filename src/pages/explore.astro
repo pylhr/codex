@@ -5,13 +5,18 @@ import SearchFilters from '../components/SearchFilters.astro';
 import EntryCard from '../components/EntryCard.astro';
 import { allEntries, uniqueSubjects, languageList, tagList } from '../lib/site';
 
-// This page is pre-rendered, so the URL's query string is not known at build time.
-// Filters and search terms are applied in the browser by src/scripts/explore.ts.
 const entries = await allEntries();
 const subjects = uniqueSubjects(entries).map((item) => item.subject);
 const types = [...new Set(entries.map((entry) => entry.data.type))].sort();
 const tags = tagList(entries);
 const languages = languageList(entries);
+
+const params = Astro.url.searchParams;
+const q = params.get('q') ?? '';
+const activeSubject = params.get('subject') ?? '';
+const activeType = params.get('type') ?? '';
+const activeTag = params.get('tag') ?? '';
+const activeLanguage = params.get('language') ?? '';
 ---
 
 <BaseLayout title="Explore" description="Search and filter the Codex technical learning archive.">
@@ -20,25 +25,28 @@ const languages = languageList(entries);
       <h1>Explore</h1>
       <p class="muted">Search and filter {entries.length} archived entries by subject, type, tag and language.</p>
       <div style="margin-top: 1.25rem;">
-        <Search />
+        <Search value={q} />
       </div>
     </div>
 
-    <SearchFilters subjects={subjects} types={types} tags={tags} languages={languages} />
+    <SearchFilters
+      subjects={subjects}
+      types={types}
+      tags={tags}
+      languages={languages}
+      selectedSubject={activeSubject}
+      selectedType={activeType}
+      selectedTag={activeTag}
+      selectedLanguage={activeLanguage}
+    />
 
-    <p class="results-count" id="explore-count" role="status" aria-live="polite">{entries.length} entries</p>
+    <p class="results-count" id="explore-count">{entries.length} entries</p>
 
     <div class="entry-grid" id="explore-results">
       {entries.map((entry) => <EntryCard entry={entry} dataSlug={entry.data.slug} />)}
     </div>
 
-    <div class="empty-state" id="explore-empty" hidden>
-      <p><strong>No entries match.</strong></p>
-      <p class="small">Try fewer words or a different filter.</p>
-      <button class="button secondary" type="button" id="explore-reset">Clear search and filters</button>
-    </div>
-
-    {entries.length === 0 && <p class="empty">No entries yet. Capture one with <code>codex capture</code>.</p>}
+    {entries.length === 0 && <p class="empty">No entries yet.</p>}
 
     <noscript>
       <p class="notice">

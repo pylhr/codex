@@ -229,20 +229,3 @@ def suggest_title(source: Path) -> str:
     if stem.lower() in {"main", "index", "app", "script", "untitled"}:
         return humanize(source.parent.name)
     return humanize(stem)
-
-
-def rewrite_frontmatter(entry_file: Path, updates: dict) -> str:
-    """Update frontmatter fields of an ``entry.md`` in place, keeping the body and unknown fields.
-
-    Returns the previous file text so callers can roll back.
-    """
-    original = entry_file.read_text(encoding="utf-8")
-    data, body = split_frontmatter(original)
-    if data is None:
-        raise ValueError(f"{entry_file} is missing YAML frontmatter")
-    data.update(updates)
-    for key in ("date", "updated"):
-        if key in data and data[key] not in (None, ""):
-            data[key] = _Quoted(_normalize_date(data[key]))
-    entry_file.write_text(render_entry_markdown(data, body), encoding="utf-8")
-    return original

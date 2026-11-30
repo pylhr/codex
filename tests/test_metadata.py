@@ -58,7 +58,7 @@ def test_validate_frontmatter_errors() -> None:
             "title": "T",
             "slug": "Bad Slug",
             "subject": "S",
-            "type": "Not A Type!",
+            "type": "nonsense",
             "date": "14-10-2026",
             "summary": "S",
         }

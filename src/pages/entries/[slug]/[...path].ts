@@ -49,7 +49,7 @@ export const getStaticPaths = (async () => {
   const entries = await allEntries();
   const paths = [];
   for (const entry of entries) {
-    for (const file of listEntryFiles(entryDirPath(entry), { includeExplanations: true })) {
+    for (const file of listEntryFiles(entryDirPath(entry))) {
       paths.push({
         params: { slug: entry.data.slug, path: file.rel },
         props: { entryId: entry.id, rel: file.rel },

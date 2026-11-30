@@ -4,17 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "codex-cli"
-version = "0.3.0"
+version = "0.1.0"
 description = "Codex local capture, validation and publishing utility for a personal technical learning archive."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Codex" }]
 dependencies = [
-  "typer>=0.16,<1.0",
+  "typer>=0.12,<1.0",
   "PyYAML>=6.0",
   "rich>=13.0",
-  "questionary>=2.0",
 ]
 
 [project.optional-dependencies]
@@ -23,7 +22,7 @@ dev = [
 ]
 
 [project.scripts]
-codex = "codex_cli.cli:main"
+codex = "codex_cli.cli:app"
 
 [tool.setuptools]
 packages = ["codex_cli"]

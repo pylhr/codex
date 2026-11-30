@@ -24,9 +24,18 @@ export default defineConfig({
   integrations: [archiveIndex()],
   markdown: {
     shikiConfig: {
-      themes: { light: 'github-light', dark: 'github-dark' },
+      theme: 'github-light',
       wrap: false,
     },
   },
   devToolbar: { enabled: false },
+  server: {
+    host: true,
+    allowedHosts: ['.monkeycode-ai.live', '.monkeycode-ai.online'],
+  },
+  vite: {
+    server: {
+      allowedHosts: ['.monkeycode-ai.live', '.monkeycode-ai.online'],
+    },
+  },
 });

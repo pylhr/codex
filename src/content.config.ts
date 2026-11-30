@@ -21,11 +21,15 @@ const entries = defineCollection({
     subject: z.string(),
     category: z.string().optional(),
     tags: z.array(z.string()).default([]),
-    // Built-in types plus any new one written as lowercase-hyphenated words.
-    type: z
-      .string()
-      .max(40)
-      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'type must be lowercase words joined by hyphens'),
+    type: z.enum([
+      'exercise',
+      'study-note',
+      'experiment',
+      'implementation',
+      'research-prototype',
+      'project',
+      'tutorial',
+    ]),
     status: z.enum(['exploratory', 'in-progress', 'completed', 'reference']).default('exploratory'),
     date: dateLike,
     updated: dateLike.optional(),

@@ -1,12 +1,13 @@
 {
   "version": 1,
   "generatedBy": "codex",
-  "count": 10,
+  "count": 13,
   "subjects": [
     "Algorithms",
     "Data Science",
     "Deep Learning",
     "Experiments",
+    "Logic",
     "Machine Learning",
     "Mathematics",
     "Python",
@@ -24,6 +25,7 @@
     "exercise",
     "experiment",
     "implementation",
+    "project",
     "research-prototype",
     "study-note",
     "tutorial"
@@ -55,6 +57,51 @@
     "Python"
   ],
   "entries": [
+    {
+      "slug": "stats",
+      "title": "Stats",
+      "summary": "Captured Python file stats.py.",
+      "subject": "Mathematics",
+      "category": "mathematics",
+      "categoryLabel": "Mathematics",
+      "type": "project",
+      "status": "exploratory",
+      "tags": [],
+      "language": "Python",
+      "date": "2026-10-17",
+      "featured": false,
+      "text": "Stats Captured Python file stats.py. Mathematics Python ## Overview Captured Python file stats.py. ## Files - `stats.py`"
+    },
+    {
+      "slug": "circle",
+      "title": "Circle",
+      "summary": "Captured Python file circle.py.",
+      "subject": "Mathematics",
+      "category": "mathematics",
+      "categoryLabel": "Mathematics",
+      "type": "project",
+      "status": "exploratory",
+      "tags": [],
+      "language": "Python",
+      "date": "2026-10-17",
+      "featured": false,
+      "text": "Circle Captured Python file circle.py. Mathematics Python ## Overview Captured Python file circle.py. ## Files - `circle.py`"
+    },
+    {
+      "slug": "arithmetic",
+      "title": "Arithmetic",
+      "summary": "Captured Python file arithmetic.py.",
+      "subject": "Logic",
+      "category": "mathematics",
+      "categoryLabel": "Mathematics",
+      "type": "project",
+      "status": "exploratory",
+      "tags": [],
+      "language": "Python",
+      "date": "2026-10-17",
+      "featured": false,
+      "text": "Arithmetic Captured Python file arithmetic.py. Logic Python ## Overview Captured Python file arithmetic.py. ## Files - `arithmetic.py`"
+    },
     {
       "slug": "tiny-neural-network",
       "title": "A Tiny Neural Network",

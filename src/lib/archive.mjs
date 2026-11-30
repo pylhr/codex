@@ -9,7 +9,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 
-// Built-in types. Any other type written as lowercase-hyphenated words is also allowed.
 export const ENTRY_TYPES = [
   'exercise',
   'study-note',
@@ -19,9 +18,6 @@ export const ENTRY_TYPES = [
   'project',
   'tutorial',
 ];
-
-export const MAX_TYPE_LENGTH = 40;
-const TYPE_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const ENTRY_STATUSES = ['exploratory', 'in-progress', 'completed', 'reference'];
 
@@ -118,10 +114,8 @@ export function validateEntryData(data, context = {}) {
   const type = asString(data.type);
   if (!type) {
     errors.push(`missing required field "type"${where}`);
-  } else if (!TYPE_PATTERN.test(type) || type.length > MAX_TYPE_LENGTH) {
-    errors.push(
-      `invalid type "${type}"${where}: use lowercase words joined by hyphens (built-in: ${ENTRY_TYPES.join(', ')}; or a new one such as "case-study")`,
-    );
+  } else if (!ENTRY_TYPES.includes(type)) {
+    errors.push(`invalid type "${type}"${where}: expected one of ${ENTRY_TYPES.join(', ')}`);
   }
 
   if (!data.date) {

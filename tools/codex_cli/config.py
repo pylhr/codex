@@ -88,7 +88,6 @@ class Config:
     limits: Limits = field(default_factory=Limits)
     ignored_dirs: list[str] = field(default_factory=lambda: list(DEFAULT_IGNORED_DIRS))
     ignored_globs: list[str] = field(default_factory=lambda: list(DEFAULT_IGNORED_GLOBS))
-    subject_map: dict[str, str] = field(default_factory=dict)
     config_path: Path | None = None
 
     # -- locations ---------------------------------------------------------
@@ -167,10 +166,8 @@ class Config:
             remote=data.get("remote", "origin"),
             site_url=data.get("site_url"),
             limits=limits,
-            # ``ignored_*`` used to be written below the [limits] header, so accept both places.
-            ignored_dirs=list(data.get("ignored_dirs", limits_data.get("ignored_dirs", DEFAULT_IGNORED_DIRS))),
-            ignored_globs=list(data.get("ignored_globs", limits_data.get("ignored_globs", DEFAULT_IGNORED_GLOBS))),
-            subject_map={str(k): str(v) for k, v in (data.get("subjects", {}) or {}).items()},
+            ignored_dirs=list(data.get("ignored_dirs", DEFAULT_IGNORED_DIRS)),
+            ignored_globs=list(data.get("ignored_globs", DEFAULT_IGNORED_GLOBS)),
             config_path=Path(path) if path else None,
         )
         return cfg
@@ -225,15 +222,6 @@ def render_config(cfg: Config) -> str:
     lines.append(f"remote = {_toml_string(cfg.remote)}")
     if cfg.site_url:
         lines.append(f"site_url = {_toml_string(cfg.site_url)}")
-    lines.append("")
-    lines.append("ignored_dirs = [")
-    for name in cfg.ignored_dirs:
-        lines.append(f"  {_toml_string(name)},")
-    lines.append("]")
-    lines.append("ignored_globs = [")
-    for name in cfg.ignored_globs:
-        lines.append(f"  {_toml_string(name)},")
-    lines.append("]")
     lines += [
         "",
         "[limits]",
@@ -242,10 +230,14 @@ def render_config(cfg: Config) -> str:
         f"max_depth = {cfg.limits.max_depth}",
         f"max_files = {cfg.limits.max_files}",
         "",
-        "# Your own subject -> folder mappings, e.g.  \"Logic\" = \"mathematics\"",
-        "[subjects]",
+        "ignored_dirs = [",
     ]
-    for name, category in cfg.subject_map.items():
-        lines.append(f"{_toml_string(name)} = {_toml_string(category)}")
+    for name in cfg.ignored_dirs:
+        lines.append(f"  {_toml_string(name)},")
+    lines.append("]")
+    lines.append("ignored_globs = [")
+    for name in cfg.ignored_globs:
+        lines.append(f"  {_toml_string(name)},")
+    lines.append("]")
     lines.append("")
     return "\n".join(lines)

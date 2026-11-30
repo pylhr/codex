@@ -34,18 +34,10 @@ const entries = await allEntries();
         <li>Metadata such as subject, type, status and tags that makes everything searchable.</li>
       </ul>
 
-      <h2>Visual explanations</h2>
-      <p>
-        Some entries include an interactive <em>visual explanation</em>: a snapshot of the code with
-        highlights, notes and arrows drawn around it, made in Palimpsest, a companion code-annotation
-        tool. They open inline on the entry page, work without installing anything and make no
-        network requests.
-      </p>
-
       <h2>How it is built</h2>
       <p>
-        The website is a static Astro site hosted on GitHub Pages. A small local Python tool, with a text-based
-        menu, handles capturing new work, generating the search index and publishing approved changes.
+        The website is a static Astro site hosted on GitHub Pages. A small local Python command-line
+        tool handles capturing new work, generating the search index and publishing approved changes.
         There is no database, no cloud backend and no AI service involved in day-to-day use.
       </p>
 

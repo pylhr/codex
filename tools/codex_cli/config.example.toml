@@ -32,6 +32,13 @@ remote = "origin"
 # Optional public site URL (informational).
 site_url = "https://USERNAME.github.io/codex/"
 
+[limits]
+# Per-file and per-capture size limits, folder depth and file count limits.
+max_file_size_mb = 5.0
+max_total_size_mb = 50.0
+max_depth = 6
+max_files = 200
+
 # Directory names excluded from folder captures (case-insensitive).
 ignored_dirs = [
   ".git",
@@ -77,17 +84,3 @@ ignored_globs = [
   "*.bak",
   "*.swp",
 ]
-
-[limits]
-# Per-file and per-capture size limits, folder depth and file count limits.
-max_file_size_mb = 5.0
-max_total_size_mb = 50.0
-max_depth = 6
-max_files = 200
-
-# Your own subject -> folder mappings (checked before the built-in table).
-# Without an entry here, an unknown subject simply gets a folder named after it
-# (e.g. "Quantum Physics" -> archive/entries/quantum-physics/).
-[subjects]
-# "Logic" = "mathematics"
-# "Statistics" = "mathematics"
