@@ -55,6 +55,11 @@ class CapturePlan:
     slug: str = ""
     category: str = ""
     summary: str = ""
+    tags: list[str] = field(default_factory=list)
+    status: str = "exploratory"
+    visibility: str = "public"
+    subject_reason: str = ""
+    type_reason: str = ""
     total_size: int = 0
     destination: Path | None = None
 
@@ -153,6 +158,59 @@ def _planned_file(full: Path, relative: str, size: int) -> PlannedFile:
     )
 
 
+def _clean_tags(tags: list[str] | None) -> list[str]:
+    seen: list[str] = []
+    for tag in tags or []:
+        for piece in str(tag).split(","):
+            cleaned = piece.strip().lower()
+            if cleaned and cleaned not in seen:
+                seen.append(cleaned)
+    return seen
+
+
+def check_plan_fields(config: Config, plan: CapturePlan) -> list[str]:
+    """(Re)compute category, destination and duplicates and return problems with the plan's fields.
+
+    Called when a plan is first built and again whenever details are edited, so
+    a changed title/slug/subject is always validated before anything is written.
+    """
+    errors: list[str] = []
+    if not plan.slug:
+        errors.append("could not derive a valid slug; provide --slug")
+        return errors
+    plan.category = schema.category_for_subject(plan.subject, config.subject_map)
+    errors.extend(
+        schema.validate_frontmatter(
+            {
+                "title": plan.title,
+                "slug": plan.slug,
+                "subject": plan.subject,
+                "type": plan.entry_type,
+                "date": metadata.today_str(),
+                "summary": plan.summary,
+                "status": plan.status,
+                "visibility": plan.visibility,
+                "tags": plan.tags,
+            }
+        )
+    )
+    if errors:
+        return errors
+    plan.destination = config.archive_dir / plan.category / plan.slug
+    content = Counter()
+    for planned in plan.files:
+        content[hash_file(planned.source)] += 1
+    plan.duplicates = duplicate.find_duplicates(
+        config.archive_dir, slug=plan.slug, title=plan.title, content=content
+    )
+    if destination_exists(plan):
+        errors.append(
+            f"an entry already exists at archive/entries/{plan.category}/{plan.slug}; "
+            "choose a different --slug or --title"
+        )
+    return errors
+
+
 def build_plan(
     config: Config,
     source: Path,
@@ -162,6 +220,9 @@ def build_plan(
     entry_type: str | None = None,
     slug: str | None = None,
     summary: str | None = None,
+    tags: list[str] | None = None,
+    status: str | None = None,
+    visibility: str | None = None,
 ) -> CapturePlan:
     source = Path(source).expanduser()
     if not source.exists():
@@ -182,36 +243,40 @@ def build_plan(
 
     names = [f.relative for f in files]
     plan.title = title or metadata.suggest_title(source)
-    plan.subject = subject or categorize.suggest_subject(source, default=config.default_subject, extra_names=names)
-    plan.entry_type = entry_type or categorize.suggest_type(source, extra_names=names)
-    plan.slug = slug or schema.slugify(plan.title)
-    if not plan.slug:
-        plan.errors.append("could not derive a valid slug; provide --slug")
-    plan.category = schema.category_for_subject(plan.subject)
-    plan.summary = summary or _default_summary(plan)
 
-    # Metadata validation of the proposed fields.
-    for message in schema.validate_frontmatter(
-        {
-            "title": plan.title,
-            "slug": plan.slug,
-            "subject": plan.subject,
-            "type": plan.entry_type,
-            "date": metadata.today_str(),
-            "summary": plan.summary,
-        }
-    ):
-        plan.errors.append(message)
+    if subject:
+        from .manage import existing_subjects  # local import: manage imports config/indexer
 
-    if plan.slug:
-        dest = config.archive_dir / plan.category / plan.slug
-        plan.destination = dest
-        content = Counter()
-        for planned in plan.files:
-            content[hash_file(planned.source)] += 1
-        plan.duplicates = duplicate.find_duplicates(
-            config.archive_dir, slug=plan.slug, title=plan.title, content=content
+        known = schema.known_subjects(config.subject_map, existing_subjects(config))
+        plan.subject = schema.canonical_subject(subject, known)
+        plan.subject_reason = "given with --subject"
+        if plan.subject.lower() not in {label.lower() for label in known}:
+            hint = schema.similar_subjects(plan.subject, known)
+            folder = schema.category_for_subject(plan.subject, config.subject_map)
+            message = f'new subject "{plan.subject}": a new folder archive/entries/{folder}/ will be created'
+            if hint:
+                message += f" (did you mean: {', '.join(hint)}?)"
+            plan.warnings.append(message)
+    else:
+        plan.subject, plan.subject_reason = categorize.explain_subject(
+            source, default=config.default_subject, extra_names=names
         )
+    if entry_type:
+        from .manage import existing_types  # local import: manage imports config/indexer
+
+        plan.entry_type = schema.normalize_type(entry_type) or entry_type
+        plan.type_reason = "given with --type"
+        if schema.is_valid_type(plan.entry_type) and plan.entry_type not in schema.known_types(existing_types(config)):
+            plan.warnings.append(f'new type "{plan.entry_type}": it will be created (shown on the site as a new type)')
+    else:
+        plan.entry_type, plan.type_reason = categorize.explain_type(source, extra_names=names)
+
+    plan.slug = slug or schema.slugify(plan.title)
+    plan.summary = summary or _default_summary(plan)
+    plan.tags = _clean_tags(tags)
+    plan.status = status or "exploratory"
+    plan.visibility = visibility or "public"
+    plan.errors.extend(check_plan_fields(config, plan))
 
     # Secret scan of the selected files (content and filenames).
     findings = secrets.scan_paths([f.source for f in plan.files if not f.binary], base=source)
@@ -278,10 +343,10 @@ def execute(
         date=metadata.today_str(),
         summary=plan.summary,
         category=plan.category,
-        tags=[],
-        status="exploratory",
+        tags=list(plan.tags),
+        status=plan.status,
         featured=False,
-        visibility="public",
+        visibility=plan.visibility,
         language=_primary_language(plan),
         entry_version=entry_version,
         body=body if body is not None else render_body(plan),

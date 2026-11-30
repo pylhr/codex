@@ -55,16 +55,66 @@ export function isMediaExt(ext: string): boolean {
   return MEDIA_EXTENSIONS.has(ext.toLowerCase());
 }
 
-export function listEntryFiles(entryDir: string): EntryFile[] {
+/** A self-contained visual explanation exported by Palimpsest (format "palimpsest-explanation"). */
+export interface EntryExplanation {
+  rel: string;          // folder relative to the entry, POSIX separators
+  title: string;
+  description: string;
+}
+
+const EXPLANATION_FORMAT = 'palimpsest-explanation';
+const EXPLANATION_VERSION = 1;
+
+/** Folder is an explanation only if its manifest names the format and a supported version and index.html exists. */
+function readExplanation(dir: string, rel: string): EntryExplanation | null {
+  try {
+    if (!fs.existsSync(path.join(dir, 'index.html'))) return null;
+    const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+    if (manifest?.format !== EXPLANATION_FORMAT || manifest?.formatVersion !== EXPLANATION_VERSION) return null;
+    return {
+      rel,
+      title: typeof manifest.title === 'string' ? manifest.title : 'Visual explanation',
+      description: typeof manifest.description === 'string' ? manifest.description : '',
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function listExplanations(entryDir: string): EntryExplanation[] {
+  const base = path.join(process.cwd(), entryDir);
+  if (!fs.existsSync(base)) return [];
+  const found: EntryExplanation[] = [];
+  const walk = (dir: string) => {
+    for (const name of fs.readdirSync(dir).sort()) {
+      const full = path.join(dir, name);
+      if (!fs.statSync(full).isDirectory()) continue;
+      const rel = path.relative(base, full).split(path.sep).join('/');
+      const explanation = readExplanation(full, rel);
+      if (explanation) found.push(explanation);
+      else walk(full);
+    }
+  };
+  walk(base);
+  return found;
+}
+
+/**
+ * Files of an entry. Explanation folders are skipped by default (they are rendered as an embedded
+ * viewer, not as source listings); the static file route passes includeExplanations to serve them.
+ */
+export function listEntryFiles(entryDir: string, options: { includeExplanations?: boolean } = {}): EntryFile[] {
   const base = path.join(process.cwd(), entryDir);
   if (!fs.existsSync(base)) return [];
   const files: EntryFile[] = [];
+  const explanationDirs = options.includeExplanations ? [] : listExplanations(entryDir).map((e) => e.rel);
   const walk = (dir: string) => {
     for (const name of fs.readdirSync(dir).sort()) {
       const full = path.join(dir, name);
       const stat = fs.statSync(full);
       if (stat.isDirectory()) {
-        walk(full);
+        const rel = path.relative(base, full).split(path.sep).join('/');
+        if (!explanationDirs.includes(rel)) walk(full);
         continue;
       }
       if (name === 'entry.md') continue;

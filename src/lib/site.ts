@@ -91,7 +91,10 @@ export function featuredEntries(entries: Entry[]): Entry[] {
 }
 
 export function typeLabel(type: string): string {
-  return TYPE_LABELS[type] ?? type;
+  if (TYPE_LABELS[type]) return TYPE_LABELS[type];
+  // A type created later (e.g. "case-study"): show it as "Case study".
+  const words = type.replace(/-/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 export function statusLabel(status: string): string {

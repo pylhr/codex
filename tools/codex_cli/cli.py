@@ -1,7 +1,7 @@
 """Codex command line interface.
 
-Commands: init, capture, inbox, status, edit, validate, index, search,
-publish, build.
+Commands: menu, init, capture, inbox, status, list, subjects, types, edit, move, remove,
+validate, index, search, publish, build.
 """
 
 from __future__ import annotations
@@ -16,16 +16,42 @@ import typer
 from rich.panel import Panel
 from rich.table import Table
 
-from . import __version__, capture, indexer, metadata, publish, schema, validate
+from . import __version__, capture, indexer, manage, metadata, publish, schema, validate
 from .config import Config, find_repo_root
 from .util import CodexError, console, err_console, human_size, run_git
 
 app = typer.Typer(
     name="codex",
-    help="Codex — capture, validate and publish a personal technical learning archive.",
-    no_args_is_help=True,
+    help=(
+        "Codex — capture, validate and publish a personal technical learning archive.\n\n"
+        "Run `codex` on its own to open the interactive menu (no commands to remember)."
+    ),
+    no_args_is_help=False,
     add_completion=False,
 )
+
+
+@app.callback(invoke_without_command=True)
+def _root(ctx: typer.Context) -> None:
+    """Open the interactive menu when no command is given."""
+    if ctx.invoked_subcommand is not None:
+        return
+    if sys.stdin.isatty() and sys.stdout.isatty():
+        from . import tui
+
+        raise typer.Exit(code=tui.run())
+    console.print(ctx.get_help())
+    raise typer.Exit()
+
+
+@app.command()
+def menu(config_path: Path = typer.Option(None, "--config", help="Settings file to use.")) -> None:
+    """Open the interactive, text-based menu (arrow keys and Enter; no commands to type)."""
+    from . import tui
+
+    code = tui.run(config_path)
+    if code:
+        raise typer.Exit(code=code)
 
 
 def _load_config(config_path: Path | None) -> Config:
@@ -120,11 +146,18 @@ def init(
 @app.command("capture")
 def capture_cmd(
     path: Path = typer.Argument(..., help="File or folder to capture."),
-    title: str = typer.Option(None, "--title", "-t"),
-    subject: str = typer.Option(None, "--subject", "-s"),
-    entry_type: str = typer.Option(None, "--type"),
-    slug: str = typer.Option(None, "--slug"),
-    summary: str = typer.Option(None, "--summary"),
+    title: str = typer.Option(None, "--title", "-t", help="Entry title (default: from the file/folder name)."),
+    subject: str = typer.Option(
+        None, "--subject", "-s", help="Subject. This decides the folder; see `codex subjects`."
+    ),
+    entry_type: str = typer.Option(None, "--type", help=f"Built-in: {', '.join(schema.ENTRY_TYPES)}; or any new name (e.g. \"case study\")."),
+    slug: str = typer.Option(None, "--slug", help="URL/folder name (default: from the title)."),
+    summary: str = typer.Option(None, "--summary", help="One-line description."),
+    tag: list[str] = typer.Option(None, "--tag", "-g", help="Tag; repeat for several (-g a -g b) or comma-separate."),
+    status: str = typer.Option(None, "--status", help=f"One of: {', '.join(schema.ENTRY_STATUSES)}."),
+    visibility: str = typer.Option(
+        None, "--visibility", help="public (default) or private. Private entries are hidden from the site."
+    ),
     yes: bool = typer.Option(False, "--yes", "-y", help="Accept suggestions without prompting."),
     dry_run: bool = typer.Option(False, "--dry-run", help="Show what would be captured without writing."),
     force: bool = typer.Option(False, "--force", help="Proceed even if an identical entry exists."),
@@ -134,7 +167,16 @@ def capture_cmd(
     config = _load_config(config_path)
     _require_repo(config)
     plan = capture.build_plan(
-        config, path, title=title, subject=subject, entry_type=entry_type, slug=slug, summary=summary
+        config,
+        path,
+        title=title,
+        subject=subject,
+        entry_type=entry_type,
+        slug=slug,
+        summary=summary,
+        tags=tag,
+        status=status,
+        visibility=visibility,
     )
 
     _render_plan(plan)
@@ -142,23 +184,33 @@ def capture_cmd(
         console.print("[red]Capture aborted due to the problems above.[/red]")
         raise typer.Exit(code=1)
 
-    if not yes and not dry_run:
-        if plan.duplicates:
-            if not _resolve_duplicates(config, plan, force=force):
-                console.print("Capture cancelled.")
-                raise typer.Exit(code=1)
-        if not _confirm_details(plan):
-            console.print("Capture cancelled.")
-            raise typer.Exit(code=1)
-        plan.destination = config.archive_dir / plan.category / plan.slug
-
     if dry_run:
         console.print("[yellow]Dry run:[/yellow] nothing was written.")
+        console.print(
+            "To change where it goes: [bold]--subject \"...\"[/bold] (see [bold]codex subjects[/bold]). "
+            "Remove [bold]--dry-run[/bold] to store it."
+        )
         return
+
+    if yes:
+        if any(match.exact for match in plan.duplicates) and not force:
+            console.print("[red]An identical entry already exists. Re-run with --force to capture anyway.[/red]")
+            raise typer.Exit(code=1)
+    else:
+        if not _confirm_details(config, plan):
+            console.print("Capture cancelled.")
+            raise typer.Exit(code=1)
+        if plan.duplicates and not _resolve_duplicates(config, plan, force=force):
+            console.print("Capture cancelled.")
+            raise typer.Exit(code=1)
 
     dest = capture.execute(config, plan)
     indexer.write_index(config)
     console.print(Panel.fit(f"Captured to [bold]{dest}[/bold]\n{len(plan.files)} file(s)", style="green"))
+    console.print(
+        f"Next: [bold]codex edit {plan.slug}[/bold] to add tags/notes, then "
+        "[bold]codex publish --dry-run[/bold] when you are ready."
+    )
 
 
 @app.command()
@@ -207,29 +259,147 @@ def status(config_path: Path = typer.Option(None, "--config")) -> None:
 
 @app.command()
 def edit(
-    entry: str = typer.Argument(..., help="Entry slug or path."),
+    entry: str = typer.Argument(..., help="Entry slug, folder name or path."),
     config_path: Path = typer.Option(None, "--config"),
 ) -> None:
     """Open an entry's entry.md in your editor, or print its path."""
     config = _load_config(config_path)
     _require_repo(config)
-    target: Path | None = None
-    candidate = Path(entry)
-    if candidate.exists():
-        target = candidate
-    else:
-        for entry_dir, meta in metadata.load_entries(config.archive_dir):
-            if meta.slug == entry or entry_dir.name == entry:
-                target = entry_dir / "entry.md"
-                break
-    if target is None:
-        raise CodexError(f"entry not found: {entry}")
+    entry_dir, _meta = manage.find_entry(config, entry)
+    target = entry_dir / "entry.md"
     editor = os.environ.get("EDITOR") or os.environ.get("VISUAL")
     if editor:
         subprocess.run([editor, str(target)], check=False)
+    elif sys.platform == "win32":
+        os.startfile(str(target))  # type: ignore[attr-defined]  # opens with the default app
+        console.print(f"Opened [bold]{target}[/bold]")
     else:
         console.print(f"Entry file: [bold]{target}[/bold]")
         console.print("Set the EDITOR environment variable to open it automatically.")
+
+
+@app.command("list")
+def list_cmd(
+    subject: str = typer.Option(None, "--subject", "-s", help="Only entries with this subject."),
+    config_path: Path = typer.Option(None, "--config"),
+) -> None:
+    """List every entry with its folder, subject and visibility."""
+    config = _load_config(config_path)
+    _require_repo(config)
+    rows = metadata.load_entries(config.archive_dir)
+    if subject:
+        rows = [(d, e) for d, e in rows if e.subject.lower() == subject.lower()]
+    if not rows:
+        console.print("No entries found.")
+        return
+    table = Table(title="Entries")
+    for column in ("Slug", "Subject", "Folder", "Type", "Status", "Visibility", "Date"):
+        table.add_column(column)
+    for entry_dir, entry in sorted(rows, key=lambda r: (r[1].date, r[1].slug), reverse=True):
+        visibility = entry.visibility if entry.is_public else f"[yellow]{entry.visibility}[/yellow]"
+        table.add_row(
+            entry.slug, entry.subject, entry_dir.parent.name, entry.type, entry.status, visibility, entry.date
+        )
+    console.print(table)
+
+
+@app.command()
+def subjects(
+    add: str = typer.Option(None, "--add", help="Create/define a subject (use with --folder)."),
+    folder: str = typer.Option(None, "--folder", help="Folder the new subject's entries go in (new or existing)."),
+    config_path: Path = typer.Option(None, "--config"),
+) -> None:
+    """Show subjects and their folders; or define one with --add NAME --folder FOLDER."""
+    config = _load_config(config_path)
+    _require_repo(config)
+    if add or folder:
+        if not (add and folder):
+            raise CodexError('use both: codex subjects --add "Logic" --folder mathematics')
+        name = add.strip()
+        target = manage.remember_subject(config, name, folder)
+        console.print(
+            f"[green]Saved:[/green] '{name}' entries go in archive/entries/{config.subject_map[name]}/  ({target})"
+        )
+        return
+    used: dict[str, int] = {}
+    for _dir, entry in metadata.load_entries(config.archive_dir):
+        used[entry.subject] = used.get(entry.subject, 0) + 1
+    known = schema.known_subjects(config.subject_map, list(used))
+    table = Table(title="Subjects  (the subject decides the folder)")
+    table.add_column("Subject")
+    table.add_column("Folder")
+    table.add_column("Entries", justify="right")
+    for label in sorted(known, key=str.lower):
+        count = sum(n for name, n in used.items() if name.lower() == label.lower())
+        style = "" if count else "dim"
+        table.add_row(label, f"archive/entries/{known[label]}/", str(count), style=style)
+    console.print(table)
+    console.print(
+        'Use [bold]--subject "Name"[/bold] with capture/move. A subject not listed here is allowed: '
+        "it creates a new folder named after it.\n"
+        'To send a subject to a particular folder: [bold]codex subjects --add "Logic" --folder mathematics[/bold].'
+    )
+
+
+@app.command("types")
+def types_cmd(config_path: Path = typer.Option(None, "--config")) -> None:
+    """Show the entry types in use, plus the built-in ones."""
+    config = _load_config(config_path)
+    _require_repo(config)
+    used: dict[str, int] = {}
+    for _dir, entry in metadata.load_entries(config.archive_dir):
+        used[entry.type] = used.get(entry.type, 0) + 1
+    table = Table(title="Entry types")
+    table.add_column("Type")
+    table.add_column("Entries", justify="right")
+    table.add_column("")
+    for name in schema.known_types(list(used)):
+        table.add_row(name, str(used.get(name, 0)), "built-in" if name in schema.ENTRY_TYPES else "your own", style="" if used.get(name) else "dim")
+    console.print(table)
+    console.print('A new type is created just by using it: [bold]codex capture file.py --type "case study"[/bold].')
+
+
+@app.command()
+def move(
+    entry: str = typer.Argument(..., help="Entry slug, folder name or path."),
+    subject: str = typer.Option(..., "--subject", "-s", help="New subject (this decides the new folder)."),
+    slug: str = typer.Option(None, "--slug", help="Also rename the entry."),
+    yes: bool = typer.Option(False, "--yes", "-y", help="Do not ask for confirmation."),
+    config_path: Path = typer.Option(None, "--config"),
+) -> None:
+    """Re-file an existing entry under a different subject (moves the folder and updates entry.md)."""
+    config = _load_config(config_path)
+    _require_repo(config)
+    entry_dir, meta = manage.find_entry(config, entry)
+    new_category = schema.category_for_subject(subject, config.subject_map)
+    console.print(
+        f"{meta.slug}: [bold]{meta.subject}[/bold] ({entry_dir.parent.name}/) -> "
+        f"[bold]{subject}[/bold] ({new_category}/)"
+    )
+    if not yes and not typer.confirm("Move this entry?", default=True):
+        console.print("Cancelled.")
+        raise typer.Exit(code=1)
+    result = manage.move_entry(config, entry, subject, new_slug=slug)
+    console.print(Panel.fit(f"Moved to [bold]{result.new_dir}[/bold]", style="green"))
+    console.print("The search index was refreshed. Publish when ready: [bold]codex publish --dry-run[/bold]")
+
+
+@app.command()
+def remove(
+    entry: str = typer.Argument(..., help="Entry slug, folder name or path."),
+    yes: bool = typer.Option(False, "--yes", "-y", help="Do not ask for confirmation."),
+    config_path: Path = typer.Option(None, "--config"),
+) -> None:
+    """Delete an entry folder from the archive (local only until you publish)."""
+    config = _load_config(config_path)
+    _require_repo(config)
+    entry_dir, meta = manage.find_entry(config, entry)
+    console.print(f"This will delete [bold]{entry_dir}[/bold] ({meta.title}).")
+    if not yes and not typer.confirm("Delete it?", default=False):
+        console.print("Cancelled.")
+        raise typer.Exit(code=1)
+    manage.remove_entry(config, entry)
+    console.print("[green]Removed.[/green] Git still has the previous version if it was committed.")
 
 
 @app.command("validate")
@@ -382,9 +552,13 @@ def _render_plan(plan: capture.CapturePlan) -> None:
     table.add_column("Value")
     table.add_row("Title", plan.title)
     table.add_row("Slug", plan.slug)
-    table.add_row("Subject", plan.subject)
-    table.add_row("Category", plan.category)
-    table.add_row("Type", plan.entry_type)
+    table.add_row("Subject", f"{plan.subject}  [dim]({plan.subject_reason})[/dim]" if plan.subject_reason else plan.subject)
+    table.add_row("Folder", f"archive/entries/{plan.category}/")
+    table.add_row("Type", f"{plan.entry_type}  [dim]({plan.type_reason})[/dim]" if plan.type_reason else plan.entry_type)
+    if plan.tags:
+        table.add_row("Tags", ", ".join(plan.tags))
+    if plan.visibility != "public" or plan.status != "exploratory":
+        table.add_row("Status / visibility", f"{plan.status} / {plan.visibility}")
     table.add_row("Destination", str(plan.destination or ""))
     table.add_row("Files", f"{len(plan.files)} ({human_size(plan.total_size)})")
     console.print(table)
@@ -399,21 +573,28 @@ def _render_plan(plan: capture.CapturePlan) -> None:
         console.print("[yellow]Excluded:[/yellow]")
         for rel, reason in plan.excluded[:50]:
             console.print(f"  {rel} ({reason})")
+    for match in plan.duplicates:
+        console.print(f"[yellow]possible duplicate[/yellow] {match.entry_dir.name} — {', '.join(match.reasons)}")
     for warning in plan.warnings:
         console.print(f"[yellow]warning[/yellow] {warning}")
     for error in plan.errors:
         console.print(f"[red]error[/red] {error}")
 
 
-def _confirm_details(plan: capture.CapturePlan) -> bool:
+def _confirm_details(config: Config, plan: capture.CapturePlan) -> bool:
     if typer.confirm("Accept these details?", default=True):
         return True
     plan.title = typer.prompt("Title", default=plan.title)
     plan.slug = typer.prompt("Slug", default=schema.slugify(plan.title))
     plan.subject = typer.prompt("Subject", default=plan.subject)
-    plan.category = schema.category_for_subject(plan.subject)
     plan.entry_type = typer.prompt("Type", default=plan.entry_type)
     plan.summary = typer.prompt("Summary", default=plan.summary)
+    problems = capture.check_plan_fields(config, plan)
+    if problems:
+        for problem in problems:
+            console.print(f"[red]error[/red] {problem}")
+        return False
+    console.print(f"Will be stored in [bold]archive/entries/{plan.category}/{plan.slug}[/bold]")
     return typer.confirm("Use these details?", default=True)
 
 
@@ -439,6 +620,9 @@ def main() -> None:
     except CodexError as exc:
         err_console.print(f"[red]error[/red] {exc}")
         sys.exit(1)
+    except KeyboardInterrupt:
+        err_console.print("Cancelled.")
+        sys.exit(130)
 
 
 if __name__ == "__main__":

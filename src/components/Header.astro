@@ -4,6 +4,7 @@ const path = Astro.url.pathname;
 
 const links = [
   { href: `${base}explore/`, label: 'Explore' },
+  { href: `${base}subjects/`, label: 'Subjects' },
   { href: `${base}timeline/`, label: 'Timeline' },
   { href: `${base}about/`, label: 'About' },
 ];
@@ -17,10 +18,50 @@ const isActive = (href: string) => {
 <header class="site-header">
   <div class="container">
     <a class="brand" href={base}>Codex<span>.</span></a>
-    <nav class="site-nav" aria-label="Primary">
-      {links.map((link) => (
-        <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a>
-      ))}
-    </nav>
+    <div class="header-tools">
+      <nav class="site-nav" aria-label="Primary">
+        {links.map((link) => (
+          <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a>
+        ))}
+      </nav>
+      <button class="icon-button" type="button" id="theme-toggle" aria-label="Switch between light and dark theme" title="Switch theme">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+          <path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor"></path>
+        </svg>
+      </button>
+    </div>
   </div>
 </header>
+
+<script>
+  const root = document.documentElement;
+  const toggle = document.getElementById('theme-toggle');
+
+  function currentTheme(): 'light' | 'dark' {
+    const set = root.dataset.theme;
+    if (set === 'light' || set === 'dark') return set;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  toggle?.addEventListener('click', () => {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('codex-theme', next);
+    } catch {
+      /* private mode: the choice just will not persist */
+    }
+  });
+
+  // Press "/" anywhere to jump to search.
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+    const target = event.target as HTMLElement | null;
+    if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+    event.preventDefault();
+    const input = document.getElementById('codex-search') as HTMLInputElement | null;
+    if (input) input.focus();
+    else window.location.href = `${document.body.dataset.base ?? '/'}explore/`;
+  });
+</script>

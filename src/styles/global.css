@@ -11,6 +11,11 @@
   --border-strong: #c7c0ad;
   --code-bg: #f4f1e8;
   --accent: #2f5d50;
+  --button-bg: #1e3a32;
+  --button-ink: #f7f5ee;
+  --header-bg: rgba(251, 250, 246, 0.92);
+  --badge-private: #efe4d8;
+  color-scheme: light;
 
   --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -21,10 +26,60 @@
   --shadow: 0 1px 2px rgba(30, 58, 50, 0.06);
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  --paper: #131819;
+  --paper-raised: #1a2123;
+  --ink: #e4eae6;
+  --ink-soft: #b4c0b8;
+  --ink-muted: #8a988f;
+  --forest: #cfe5d8;
+  --sage: #79a98a;
+  --sage-soft: #22322b;
+  --border: #2a3532;
+  --border-strong: #3b4944;
+  --code-bg: #1a2123;
+  --accent: #8fcaa9;
+  --button-bg: #8fcaa9;
+  --button-ink: #10201a;
+  --header-bg: rgba(19, 24, 25, 0.9);
+  --badge-private: #3a2f24;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #131819;
+  --paper-raised: #1a2123;
+  --ink: #e4eae6;
+  --ink-soft: #b4c0b8;
+  --ink-muted: #8a988f;
+  --forest: #cfe5d8;
+  --sage: #79a98a;
+  --sage-soft: #22322b;
+  --border: #2a3532;
+  --border-strong: #3b4944;
+  --code-bg: #1a2123;
+  --accent: #8fcaa9;
+  --button-bg: #8fcaa9;
+  --button-ink: #10201a;
+  --header-bg: rgba(19, 24, 25, 0.9);
+  --badge-private: #3a2f24;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+/* An author `display` rule (e.g. .card { display: flex }) would otherwise beat the
+   browser's [hidden] rule, so filtered-out cards stayed visible. */
+[hidden] {
+  display: none !important;
 }
 
 html {
@@ -162,8 +217,8 @@ hr {
   position: absolute;
   left: -9999px;
   top: 0;
-  background: var(--forest);
-  color: #fff;
+  background: var(--button-bg);
+  color: var(--button-ink);
   padding: 0.5rem 1rem;
   z-index: 100;
 }
@@ -204,7 +259,7 @@ hr {
 
 .site-header {
   border-bottom: 1px solid var(--border);
-  background: rgba(251, 250, 246, 0.92);
+  background: var(--header-bg);
   backdrop-filter: saturate(120%) blur(6px);
   position: sticky;
   top: 0;
@@ -351,7 +406,7 @@ a.tag:hover {
 }
 
 .badge.private {
-  background: #efe4d8;
+  background: var(--badge-private);
 }
 
 .hero {
@@ -374,9 +429,12 @@ a.tag:hover {
 
 .button {
   display: inline-block;
-  border: 1px solid var(--forest);
-  background: var(--forest);
-  color: #f7f5ee;
+  border: 1px solid var(--button-bg);
+  background: var(--button-bg);
+  color: var(--button-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.92rem;
   border-radius: var(--radius);
   padding: 0.5rem 1rem;
   text-decoration: none;
@@ -386,6 +444,7 @@ a.tag:hover {
 .button.secondary {
   background: transparent;
   color: var(--forest);
+  border-color: var(--border-strong);
 }
 
 .button:hover {
@@ -612,9 +671,166 @@ select {
 
 @media (max-width: 640px) {
   .site-header .container {
-    flex-direction: column;
-    align-items: flex-start;
-    padding-top: 0.6rem;
-    padding-bottom: 0.6rem;
+    flex-wrap: wrap;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    gap: 0.25rem 1rem;
+  }
+  .header-tools {
+    gap: 0.6rem;
+  }
+  .site-nav {
+    gap: 0.9rem;
   }
 }
+
+/* ---------- additions ---------- */
+.section {
+  padding-top: 2rem;
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  padding: 0;
+}
+
+.icon-button:hover {
+  border-color: var(--sage);
+  color: var(--forest);
+}
+
+.breadcrumb {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  padding-top: 1.5rem;
+}
+
+.breadcrumb a {
+  color: var(--ink-muted);
+}
+
+.breadcrumb .sep {
+  margin: 0 0.4rem;
+}
+
+.search-form {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 36rem;
+  width: 100%;
+}
+
+.search-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.controls .field-actions {
+  display: flex;
+  align-items: end;
+}
+
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0.45rem 0.25rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.empty-state {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 2rem 1.25rem;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.copy-btn {
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--accent);
+  background: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 0.05rem 0.5rem;
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  border-color: var(--sage);
+}
+
+.code-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.category-block {
+  margin-top: 1.75rem;
+}
+
+.category-block h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+.card h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.card {
+  position: relative;
+}
+
+.card .tag-list a {
+  position: relative;
+  z-index: 1;
+}
+
+.card:focus-within {
+  border-color: var(--sage);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Embedded Palimpsest explanation (iframe). */
+.explanation-frame { width: 100%; height: min(78vh, 720px); min-height: 360px; border: 1px solid var(--border, #d8d6cf); border-radius: 8px; background: #101418; }

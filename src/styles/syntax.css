@@ -30,3 +30,16 @@ pre.astro-code {
 .astro-code span {
   background-color: transparent !important;
 }
+
+/* Code is rendered with two Shiki themes; pick the one matching the page theme. */
+:root[data-theme="dark"] .astro-code,
+:root[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .astro-code,
+  :root:not([data-theme="light"]) .astro-code span {
+    color: var(--shiki-dark) !important;
+  }
+}

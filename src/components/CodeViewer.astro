@@ -30,12 +30,31 @@ const totalLines = lines.length;
 <div class="code-block">
   <header>
     <span>{filename}{language ? ` · ${language}` : ''} · {totalLines} lines</span>
-    <span>
+    <span class="code-actions">
+      {!truncated && <button class="copy-btn" type="button" data-copy aria-label={`Copy ${filename || 'code'} to clipboard`}>Copy</button>}
       {downloadUrl && <a class="download" href={downloadUrl} download>Download</a>}
-      {downloadUrl && blobUrl && ' · '}
       {blobUrl && <a class="download" href={blobUrl}>View source</a>}
     </span>
   </header>
-  <Code code={shown} lang={lang} theme="github-light" />
+  <Code code={shown} lang={lang} themes={{ light: 'github-light', dark: 'github-dark' }} />
 </div>
 {truncated && <p class="small muted">Showing the first {maxLines} of {totalLines} lines.</p>}
+
+<script>
+  // One delegated listener copies the code of whichever block's button was clicked.
+  document.addEventListener('click', async (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-copy]');
+    if (!button) return;
+    const text = button.closest('.code-block')?.querySelector('pre')?.textContent ?? '';
+    const original = button.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = 'Copied';
+    } catch {
+      button.textContent = 'Select and press Ctrl+C';
+    }
+    window.setTimeout(() => {
+      button.textContent = original;
+    }, 1600);
+  });
+</script>

@@ -1,42 +1,78 @@
 # Codex
 
-Codex is a personal technical learning archive: a polished public website plus a
-low-friction local capture and publishing system.
+**Codex is a personal technical learning archive: a public website that shows
+the programs, notebooks, experiments and notes you write while learning, plus a
+local tool that gets your work onto it without friction.**
 
 > Work anywhere. Capture what matters. Publish in batches. Let the website
 > update itself.
 
-You keep working in your normal practice area (for example `D:\Learning\`).
-When something is worth keeping, you capture it into this one repository with a
-single command. Codex copies the files, generates metadata, updates the search
-index and leaves it for you to publish — in one batch, on your schedule.
+## What is Codex?
 
-- **Capture** saves selected work into the local archive. It never publishes.
-- **Publish** validates, reviews and commits approved changes to Git.
-- **Deploy** is handled by GitHub Actions, which builds and publishes the site.
+When you learn by building — a ten-line exercise, a notebook, a half-finished
+experiment — the work usually ends up scattered across folders and forgotten.
+Codex gives it one searchable home and turns it into a website, without you
+maintaining a site by hand. It is a **learning log, not a portfolio**: many
+entries are deliberately marked `exploratory` or `in-progress`.
 
-The archive holds everything from a five-line exercise to a substantial
-experiment. It is a learning log, not a portfolio, and many entries are
-intentionally marked `exploratory` or `in-progress`.
+Codex has four parts that work together:
+
+| Part | What it is | What it does for you |
+|---|---|---|
+| **The archive** | The `archive/entries/` folders in this repository | Stores each piece of work as an *entry*: your files plus an `entry.md` with a title, subject, tags, summary and notes. It is the single source of truth. |
+| **The website** | A static [Astro](https://astro.build) site on GitHub Pages | Is generated from the archive: search, filters, subject pages, a timeline, syntax-highlighted source, notebook previews, dark mode. No database, no backend. |
+| **The `codex` tool** | A local Python command-line program | Captures files into the archive, checks them (secrets, duplicates, metadata), and publishes approved changes to GitHub in one batch. |
+| **The interactive menu** | `codex` on its own | A text-based, arrow-key menu over the same tool, so you never have to remember a command. |
+
+**Palimpsest (the code annotator) plugs in here.** In Palimpsest you annotate a
+code snapshot with highlights, notes and arrows and export it as a *visual
+explanation*. Codex attaches that export to an entry, and the website shows it
+as an interactive viewer on the entry page — readers need nothing installed. See
+[Visual explanations from Palimpsest](#visual-explanations-from-palimpsest).
+
+**How a piece of work travels**
+
+```
+your practice folder ──capture──▶ archive entry ──publish──▶ GitHub ──▶ live website
+                                      ▲
+Palimpsest export ──attach explanation┘
+```
+
+- **Capture** copies selected work into the local archive. It never publishes.
+- **Publish** validates, previews and commits approved changes to Git in one batch.
+- **Deploy** is done by GitHub Actions, which builds and publishes the site.
+
+Your original files are never modified; Codex only copies them.
+
+### Two ways to use it
+
+- **The menu (easiest):** run `codex`. Pick what you want with the arrow keys
+  and press Enter. See [The interactive menu](#the-interactive-menu).
+- **Commands (scriptable):** `codex capture ...`, `codex publish ...` and so on.
+  See the [command reference](#command-reference).
+
+Both do exactly the same thing; use whichever you prefer.
 
 ---
 
 ## Table of contents
 
-1. [Quick start](#quick-start)
-2. [Requirements](#requirements)
-3. [Local setup](#local-setup)
-4. [Start using it](#start-using-it)
-5. [Adding images, video, notebooks and data](#adding-images-video-notebooks-and-data)
-6. [Command reference](#command-reference)
-7. [Publishing in batches](#publishing-in-batches)
-8. [Deploying on GitHub](#deploying-on-github)
-9. [Local preview](#local-preview)
-10. [Security and privacy](#security-and-privacy)
-11. [Testing](#testing)
-12. [Repository structure](#repository-structure)
-13. [Troubleshooting](#troubleshooting)
-14. [Scope and limitations](#scope-and-limitations)
+1. [What is Codex?](#what-is-codex)
+2. [Quick start](#quick-start)
+3. [Requirements](#requirements)
+4. [Local setup](#local-setup)
+5. [The interactive menu](#the-interactive-menu)
+6. [Start using it](#start-using-it)
+7. [Adding images, video, notebooks and data](#adding-images-video-notebooks-and-data)
+8. [Command reference](#command-reference)
+9. [Publishing in batches](#publishing-in-batches)
+10. [Deploying on GitHub](#deploying-on-github)
+11. [Local preview](#local-preview)
+12. [Security and privacy](#security-and-privacy)
+13. [Testing](#testing)
+14. [Repository structure](#repository-structure)
+15. [Troubleshooting](#troubleshooting)
+16. [Scope and limitations](#scope-and-limitations)
 
 ---
 
@@ -61,7 +97,8 @@ codex validate
 python -m pytest
 npm run build
 
-# 5. Capture your first entry (preview first with --dry-run)
+# 5. Easiest: just run `codex` and use the menu (arrow keys + Enter).
+#    Or, with commands - capture your first entry (preview first with --dry-run):
 codex capture "D:\Learning\numpy\matrix_ops.py" --dry-run
 codex capture "D:\Learning\numpy\matrix_ops.py" --yes
 
@@ -180,6 +217,52 @@ Manager store your token in the OS keychain, not in the repository.
 
 ---
 
+## The interactive menu
+
+Run **`codex`** with nothing after it (or `codex menu`). A text menu opens in
+your terminal. It is not a graphical program, and you do not type commands —
+use the **arrow keys** and **Enter**, and type only names and paths.
+
+```
+╭────────────────────────────────╮
+│ Codex   10 entries (10 public) │
+╰────────────────────────────────╯
+? What would you like to do?
+ » Add something new (capture a file or folder)
+   Browse and manage entries
+   Search
+   Attach a Palimpsest visual explanation
+   Check that everything is valid
+   Publish to GitHub
+   Website: build or live preview
+   Status and settings
+   Quit
+```
+
+| Menu item | What happens |
+|---|---|
+| **Add something new** | Asks where the file is (pick from your practice folder, the inbox, or paste a path), then walks through title, subject (each shown with its folder), type, summary, tags and public/private. **Subject and type lists both start with "+ Create a new …"**, so you are never limited to the existing ones (see below). It shows the plan and asks before storing anything. |
+| **Browse and manage entries** | Type to filter your entries, open one, then edit its notes, attach an explanation, move it to another subject, make it private/public, or delete it. |
+| **Search** | Search titles, tags and notes, then open a result. |
+| **Attach a Palimpsest visual explanation** | Checks Palimpsest is installed, asks for the export folder and the entry, previews the copy, then asks to confirm. |
+| **Check that everything is valid** | Runs the archive validator. |
+| **Publish to GitHub** | Shows the same preview as `codex publish --dry-run`, offers to include website changes when there are any, lets you choose *commit and push* or *commit only*, and asks for the commit message. |
+| **Website** | Build once, or start a live preview in your browser. |
+| **Status and settings** | Overview, subjects and folders, list of entries, where your settings file is, and re-running setup. |
+
+**Keys:** ↑/↓ move · Enter chooses · type to filter long lists · Tab completes
+paths · **Ctrl+C goes back** (or quits from the main menu). Nothing is written
+until you confirm; every destructive step defaults to *No*.
+
+**First run:** if Codex is not set up yet, the menu offers to set it up and asks
+for your project folder and (optionally) your practice folder.
+
+**Older or unusual terminals:** if arrow-key menus cannot run (some IDE
+consoles), the menu automatically falls back to numbered questions — type the
+number and press Enter.
+
+---
+
 ## Start using it
 
 Codex works in three separate stages. You only publish when you choose to.
@@ -224,6 +307,59 @@ codex capture "D:\Learning\_codex_inbox\some_experiment.py"
 
 Codex only looks at the inbox when asked. It never monitors your whole practice
 area and never publishes automatically.
+
+### Choosing where an entry goes (subjects and folders)
+
+The **subject** decides the folder: `--subject "Mathematics"` stores the entry in
+`archive/entries/mathematics/<slug>/`. Nothing else is needed — there is no
+separate folder option.
+
+```bash
+codex subjects                         # every subject, its folder, and how many entries use it
+codex capture stats.py --subject "Mathematics" --dry-run   # the "Folder" row shows the result
+codex capture stats.py --subject "Mathematics" --yes
+```
+
+If you do not pass `--subject`, Codex guesses one from whole words in the file
+name and its two nearest folders (`Math\stats.py` → *Mathematics*). The dry run
+tells you *why* (`guessed from the word "math"`), and anything you pass
+explicitly always wins.
+
+- A subject Codex has not seen before is allowed: it creates a folder named
+  after it (`"Quantum Physics"` → `quantum-physics/`) and prints a warning with
+  "did you mean…" suggestions, so a typo does not silently create a new folder.
+- To send your own subject to a particular folder (new or existing), use the
+  menu (**+ Create a new subject**, then pick the folder) or the command:
+
+  ```bash
+  codex subjects --add "Logic" --folder mathematics
+  ```
+
+  Either way Codex remembers the choice in your settings file (the `[subjects]`
+  table), so later captures and moves agree. You can still edit it by hand:
+
+  ```toml
+  [subjects]
+  "Logic" = "mathematics"
+  ```
+
+**Entry types are open too.** The built-in types are `exercise`, `study-note`,
+`experiment`, `implementation`, `research-prototype`, `project` and `tutorial`,
+but you can create your own just by using it: in the menu choose
+**+ Create a new type**, or run `codex capture file.py --type "case study"`
+(saved as `case-study`, shown on the site as "Case study", and offered in the
+type list from then on). `codex types` lists the built-in and your own types.
+A type is lowercase words joined by hyphens, up to 40 characters.
+
+Changed your mind after capturing? No manual editing needed:
+
+```bash
+codex move stats --subject "Mathematics"   # moves the folder and updates entry.md
+codex remove stats                         # delete an entry (asks first)
+codex list                                 # see every entry, subject, folder and visibility
+```
+
+Other capture options: `--tag/-g` (repeatable), `--status`, `--visibility private`.
 
 ### Check the archive
 
@@ -302,6 +438,26 @@ codex capture "D:\Learning\attention_experiment" --title "Attention from Scratch
 
 ---
 
+## Visual explanations from Palimpsest
+
+**Palimpsest** is the companion code-annotator app. You open a code snapshot,
+draw highlights, notes, arrows and shapes around it, and **Export** it. The
+export is a self-contained folder (`index.html`, `viewer.js`, `manifest.json`…).
+Codex attaches that folder to an existing entry; the entry page then shows an
+embedded, read-only viewer with an "Open full page" link.
+
+**Easiest way:** run `codex`, choose **Attach a Palimpsest visual explanation**,
+pick the exported folder and the entry, review the preview, confirm. Then choose
+**Publish to GitHub** (the first time, include the website changes when asked).
+
+The menu calls Palimpsest's own command, so Palimpsest must be installed in the
+same Python as Codex (`python -m palimpsest --version` should print a version).
+
+Full step-by-step manual, with the manual commands, limits and
+troubleshooting: [docs/PUBLISHING_EXPLANATIONS.md](docs/PUBLISHING_EXPLANATIONS.md).
+
+---
+
 ## Command reference
 
 | Command | Purpose |
@@ -309,8 +465,15 @@ codex capture "D:\Learning\attention_experiment" --title "Attention from Scratch
 | `codex init` | Check the toolchain and write the local config |
 | `codex capture <path>` | Copy a file or folder into the archive as an entry |
 | `codex inbox` | List files waiting in the optional inbox |
+| `codex` / `codex menu` | Open the interactive menu (arrow keys, no commands to remember) |
 | `codex status` | Overview of the archive by category |
-| `codex edit <entry>` | Open an entry's `entry.md` in your editor (`$EDITOR`) |
+| `codex list [--subject S]` | List every entry with subject, folder, type and visibility |
+| `codex subjects` | Show subjects, the folder each maps to, and entry counts |
+| `codex subjects --add NAME --folder F` | Define a subject and the folder it goes in (saved to your settings) |
+| `codex types` | Show built-in and your own entry types, with counts |
+| `codex move <entry> --subject S` | Re-file an entry under another subject (moves the folder) |
+| `codex remove <entry>` | Delete an entry from the archive (asks first) |
+| `codex edit <entry>` | Open an entry's `entry.md` (`$EDITOR`, or the default app on Windows) |
 | `codex validate` | Validate metadata, structure, assets and secrets |
 | `codex search <query>` | Search titles, summaries, tags and notes |
 | `codex index` | Regenerate `public/search-index.json` |
@@ -321,7 +484,7 @@ codex capture "D:\Learning\attention_experiment" --title "Attention from Scratch
 Useful flags:
 
 - `codex capture --dry-run` — plan only, write nothing.
-- `codex capture --yes` — accept suggestions without prompting.
+- `codex capture --yes` — accept suggestions without prompting. An *identical* existing entry still blocks the capture unless you add `--force`.
 - `codex publish --dry-run` — full preview, no Git changes.
 - `codex publish --no-push` — commit without pushing.
 - `codex publish --include-website` — also stage website/tooling changes.
@@ -425,7 +588,7 @@ validates, builds and deploys the static site to GitHub Pages.
    - builds the site with `npm run build`,
    - uploads and deploys the `dist/` output to Pages.
 
-### The site URL:
+### The site URL
 
 The workflow derives the URL from the repository, so no placeholder URLs live in
 the source:
@@ -528,7 +691,8 @@ codex/
 ├─ archive/entries/<category>/<slug>/   # captured work + entry.md metadata
 ├─ src/                                 # Astro website (pages, components, styles)
 ├─ public/                              # static assets + generated search index
-├─ tools/codex_cli/                     # the local Python capture/publish CLI
+├─ tools/codex_cli/                     # the local Python tool (commands + interactive menu in tui.py)
+├─ docs/                                # Palimpsest publishing manual
 ├─ scripts/                             # validation + index build helpers
 ├─ tests/                               # pytest suite (Python) and site checks
 ├─ .github/workflows/                   # validate.yml and deploy.yml
@@ -539,7 +703,9 @@ codex/
 
 Categories under `archive/entries/` are `programming`, `computer-science`,
 `artificial-intelligence`, `mathematics`, `scientific-computing` and
-`experiments`. New subjects map into these automatically.
+`experiments`. Known subjects map into these; a new subject gets its own folder
+(see *Choosing where an entry goes*), or can be mapped into one with the `[subjects]`
+table in your config.
 
 One metadata format is canonical (`tools/codex_cli/schema.py`, mirrored in
 `src/lib/archive.mjs`). Derived artifacts, such as the search index, are
@@ -549,8 +715,12 @@ generated from it deterministically.
 
 ## Troubleshooting
 
+- **The menu looks odd or arrow keys do nothing** — your terminal may not support cursor menus (some IDE consoles). Codex falls back to numbered questions automatically; for the full menu use Windows Terminal, PowerShell, or the system terminal.
+- **"Palimpsest not found" in the menu** — install it into the *same* Python as Codex: in the Palimpsest folder run `python -m pip install -e backend`, then check `python -m palimpsest --version`.
 - **`codex: command not found`** — run `python -m pip install -e ".[dev]"` from
   the repository root, and make sure Python's scripts directory is on `PATH`.
+- **`TyperArgument.make_metavar() takes 1 positional argument` / "Got unexpected extra argument"** — Typer is too old for your Click version. Run `python -m pip install --upgrade typer` (Codex now requires `typer>=0.16`).
+- **My entry landed in an unexpected folder** — run `codex capture ... --dry-run` and read the *Subject* row; pass `--subject` to override, or `codex move <entry> --subject "..."` afterwards.
 - **"does not look like the Codex repository"** — pass `--repo-root` pointing at
   your clone, or set `repo_root` in your config.
 - **"configured remote 'origin' is not set"** — add the remote:

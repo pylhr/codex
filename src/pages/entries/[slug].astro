@@ -17,7 +17,7 @@ import {
   statusLabel,
   typeLabel,
 } from '../../lib/site';
-import { listEntryFiles, readEntryFile } from '../../lib/files';
+import { listEntryFiles, listExplanations, readEntryFile } from '../../lib/files';
 import { blobUrl, isPlaceholder, repoUrl } from '../../lib/repo';
 
 export const getStaticPaths = (async () => {
@@ -29,6 +29,7 @@ const { entry } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const dir = entryDirPath(entry);
 const files = listEntryFiles(dir);
+const explanations = listExplanations(dir);
 const { Content } = await render(entry);
 const related = relatedEntries(await allEntries(), entry);
 
@@ -44,7 +45,11 @@ const sourceHref = (rel: string) => `${dir}/${rel}`;
 
 <BaseLayout title={entry.data.title} description={entry.data.summary}>
   <article class="container">
-    <header class="entry-header">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href={`${base}explore/`}>Explore</a><span class="sep" aria-hidden="true">›</span>
+      <a href={`${base}subjects/${slugify(entry.data.subject)}/`}>{entry.data.subject}</a>
+    </nav>
+    <header class="entry-header" style="padding-top: 1rem;">
       <p class="card-meta">
         <span class="badge">{typeLabel(entry.data.type)}</span>
         <span>{statusLabel(entry.data.status)}</span>
@@ -69,6 +74,23 @@ const sourceHref = (rel: string) => `${dir}/${rel}`;
     <div class="prose" style="margin-top: 1.5rem;">
       <Content />
     </div>
+
+    {explanations.map((explanation, index) => (
+      <section aria-labelledby={`explanation-${index}`} style="margin-top: 2rem;">
+        <div class="section-head">
+          <h2 id={`explanation-${index}`}>{explanation.title}</h2>
+          <a class="small" href={assetHref(`${explanation.rel}/index.html`)}>Open full page</a>
+        </div>
+        {explanation.description && <p class="muted">{explanation.description}</p>}
+        <iframe
+          class="explanation-frame"
+          src={assetHref(`${explanation.rel}/index.html?embed=1`)}
+          title={`Interactive explanation: ${explanation.title}`}
+          loading="lazy"
+          sandbox="allow-scripts"
+        ></iframe>
+      </section>
+    ))}
 
     {notebookFiles.map((file) => (
       <section aria-labelledby={`nb-${file.rel}`} style="margin-top: 2rem;">
